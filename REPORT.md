@@ -25,9 +25,13 @@
   -> usertrapret / userret / sret
   -> برنامه‌ی کاربر نتیجه را از a0 می‌گیرد
 ```
-
 ## آزمایش
 
+محیط: WSL2 (اوبونتو)، ساخت با `make` و اجرا با `make qemu`.
+
+### خروجی اجرا در QEMU
+
+```text
 H4X[1]:/$ getppid
 getppid: shell pid 2, parent pid 1
 H4X[1]:/$ history
@@ -94,17 +98,28 @@ Examples:
   cd ..
 
 H4X[1]:/$ exit
+```
 
-mobin@DESKTOP-VUC7KME:~/H4X/H4X$ make test
+### نتیجه‌گیری
+
+| وضعیت | خروجی `getppid` | تطبیق با `ps` / `history` |
+|---|---|---|
+| شل اصلی (PID 2) | parent pid 1 | PPID شل 2 برابر 1 (init) است |
+| شل تودرتو (PID 3) | parent pid 2 | PPID شل 3 برابر 2 است |
+| بعد از `exit` و بازگشت به شل اصلی | parent pid 1 | مانند قبل |
+
+دستورهای قبلی شل (`help`، `ps`، `history`، `fork-demo`) همچنان درست کار می‌کنند.
+
+### تست‌های خودکار
+
+```text
+$ make test
 [H4X] build smoke test passed
 [H4X] assignment hooks present
-mobin@DESKTOP-VUC7KME:~/H4X/H4X$ make qemu-smoke
+
+$ make qemu-smoke
 sh scripts/smoke-qemu.sh
 [H4X] QEMU smoke test passed
-mobin@DESKTOP-VUC7KME:~/H4X/H4X$
-
-
-شل ریشه (PID 2): `getppid: shell pid 2, parent pid 1`
-شل تودرتو (PID 3): `getppid: shell pid 3, parent pid 2`
+```tppid: shell pid 3, parent pid 2`
 بعد از `exit`: دوباره `parent pid 1`.
 با `ps` و `history` تطبیق داده شد (ستون PPID). `make test` و `make qemu-smoke` پاس شدند.
